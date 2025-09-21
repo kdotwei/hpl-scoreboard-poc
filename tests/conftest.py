@@ -3,41 +3,37 @@ from typing import Generator
 from fastapi.testclient import TestClient
 from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker
+from sqlalchemy.pool import StaticPool
 
 from app.db.base import Base
 from app.main import app
 from app.api.v1.endpoints.ingest import get_db
 
-# ===================================================================
-# == THIS IS THE MOST IMPORTANT LINE. IT TELLS SQLALCHEMY ABOUT YOUR TABLES. ==
-from app.models import hpl
-# ===================================================================
+# Import all models to register them with Base.metadata
+from app.models import hpl  # This import is important to register the models
 
-# --- 1. Set up the test database (In-memory SQLite) ---
+# Test database URL
 SQLALCHEMY_DATABASE_URL = "sqlite:///:memory:"
 engine = create_engine(
-    SQLALCHEMY_DATABASE_URL, connect_args={"check_same_thread": False}
+    SQLALCHEMY_DATABASE_URL,
+    connect_args={"check_same_thread": False},
+    poolclass=StaticPool,  # <-- ensures same in-memory DB is reused across connections
 )
 TestingSessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)
 
-
-# --- 2. Pytest Fixture: Set up the database session ---
 @pytest.fixture(scope="function")
 def db_session() -> Generator:
-    # Diagnostic print to see what tables SQLAlchemy knows about
-    print(f"Tables in metadata before create_all: {Base.metadata.tables.keys()}")
-    
-    # This command uses the imported models to create the tables
-    Base.metadata.create_all(bind=engine)
+    # Create all tables
+    Base.metadata.create_all(bind=engine)  # This will create all tables registered with Base
     
     db = TestingSessionLocal()
     try:
         yield db
     finally:
         db.close()
+        # Drop all tables after each test
         Base.metadata.drop_all(bind=engine)
 
-# --- 3. Pytest Fixture: Set up the TestClient ---
 @pytest.fixture(scope="function")
 def client(db_session: Generator) -> Generator:
     def override_get_db():
