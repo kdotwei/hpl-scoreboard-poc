@@ -15,7 +15,7 @@ CLUSTER_SECRET = "a_very_secret_and_strong_key_for_nycu_hpc"
 # --- 1. Prepare the Payload (as defined in Section 9.1) ---
 payload = {
   "job": {
-    "job_id": "1234567",
+    "job_id": "1234568",
     "step_id": "0",
     "user": "s1234567",
     "partition": "teaching",
@@ -35,7 +35,7 @@ payload = {
     "P": 2,
     "Q": 4,
     "time_sec": 165.32,
-    "gflops": 22500.7,
+    "gflops": 225000.7,
     "version": "HPL 2.3"
   },
   "stdout_tail": "HPLinpack 2.3  --  High-Performance Linpack benchmark...",
@@ -68,12 +68,12 @@ try:
     response = requests.post(API_URL, data=payload_bytes, headers=headers)
     response.raise_for_status()  # Raise an exception for bad status codes (4xx or 5xx)
     
-    print("\n✅ Success!")
+    print("\nSuccess!")
     print(f"Status Code: {response.status_code}")
     print(f"Response JSON: {response.json()}")
 
 except requests.exceptions.HTTPError as err:
-    print(f"\n❌ Error: Request failed with status code {err.response.status_code}")
+    print(f"\nError: Request failed with status code {err.response.status_code}")
     print(f"Response: {err.response.text}")
 except requests.exceptions.RequestException as e:
-    print(f"\n❌ Error: Could not connect to the API. Is the server running? \n{e}")
+    print(f"\nError: Could not connect to the API. Is the server running? \n{e}")
